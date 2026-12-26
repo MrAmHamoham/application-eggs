@@ -1,0 +1,9 @@
+{
+  "address": "",
+  "port": 0,
+  "username": "",
+  "password": "",
+  "apiToken": "",
+  "storageDir": "",
+  "whiteDownloadDirs": ["/root/downloads", "/root/dir/*", "/root/dir?abc"]
+}
