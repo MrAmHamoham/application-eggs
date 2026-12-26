@@ -30,6 +30,16 @@
     },
     "variables": [
         {
+            "name": "Gopeed Version",
+            "description": "",
+            "env_variable": "GOPEED_VER",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string",
+            "field_type": "text"
+        },
+        {
             "name": "Web UI Username",
             "description": "Web Authentication Username (default \"gopeed\").",
             "env_variable": "GOPEED_USER",
@@ -57,16 +67,6 @@
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|string",
-            "field_type": "text"
-        },
-        {
-            "name": "Gopeed Version",
-            "description": "",
-            "env_variable": "GOPEED_VER",
-            "default_value": "",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "nullable|string",
             "field_type": "text"
         }
     ]
