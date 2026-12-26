@@ -10,4 +10,4 @@ Ports required to run the server in a table format.
 
 | Port | Default |
 | ---- | ------- |
-| Web | 9999    |
+| Web UI | 9999    |
