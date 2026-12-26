@@ -5,5 +5,5 @@
   "password": "",
   "apiToken": "",
   "storageDir": "/home/container/storage",
-  "whiteDownloadDirs": ["/home/container", "/home/container/*"],
+  "whiteDownloadDirs": ["/home/container", "/home/container/*"]
 }
