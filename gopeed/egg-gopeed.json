@@ -4,7 +4,7 @@
         "version": "PTDL_v2",
         "update_url": null
     },
-    "exported_at": "2026-12-26T23:46:51+03:30",
+    "exported_at": "2026-12-27T01:05:35+03:30",
     "name": "Gopeed",
     "author": "mtaghavian1359rmm@gmail.com",
     "description": "A fast, modern download manager for HTTP, BitTorrent, Magnet, HlS(m3u8), FTP and ed2k. Cross-platform, built with Golang and Flutter.",
@@ -14,16 +14,16 @@
         "ghcr.io\/pterodactyl\/yolks:alpine": "ghcr.io\/pterodactyl\/yolks:alpine"
     },
     "file_denylist": [],
-    "startup": ".\/gopeed -A 0.0.0.0 -P {{SERVER_PORT}} -u {{GOPEED_USER}} -p {{GOPEED_PASS}} -d \/home\/container\/downloads",
+    "startup": ".\/gopeed -A 0.0.0.0 -P {{SERVER_PORT}} -u {{GOPEED_USER}} -p {{GOPEED_PASS}} -T {{API_TOKEN}} -temp-dir \/home\/container\/.tmp -c \/home\/container\/config.json -d \/home\/container\/Downloads",
     "config": {
         "files": "{}",
-        "startup": "{\n    \"done\": \"Server start success\"\n}",
+        "startup": "{\n  \"done\": \"Server start success\"\n}",
         "logs": "{}",
         "stop": "^C"
     },
     "scripts": {
         "installation": {
-            "script": "#!\/bin\/sh\nset -eu\n\napk add --no-cache curl unzip ca-certificates\n\nmkdir -p \/mnt\/server\/downloads\ncd \/mnt\/server\n\nTAG=\"${GOPEED_VERSION:-v2.0.0}\"\nARCH=$(uname -m)\ncase \"$ARCH\" in\n  x86_64) GOPEED_ARCH=\"amd64\" ;;\n  aarch64) GOPEED_ARCH=\"arm64\" ;;\n  *)\n    echo \"Unsupported architecture: $ARCH\"\n    exit 1\n    ;;\nesac\n\nZIP_NAME=\"gopeed-web-${TAG}-linux-${GOPEED_ARCH}.zip\"\nURL=\"https:\/\/github.com\/GopeedLab\/gopeed\/releases\/download\/${TAG}\/${ZIP_NAME}\"\n\necho \"Downloading ${URL}...\"\ncurl -fSL --progress-bar -o \/mnt\/server\/gopeed.zip \"$URL\"\n\necho \"Extracting archive...\"\nunzip -o \/mnt\/server\/gopeed.zip -d \/mnt\/server\nrm -f \/mnt\/server\/gopeed.zip\n\nif [ ! -f \/mnt\/server\/gopeed ]; then\n  echo \"Searching for extracted binary...\"\n  BIN_PATH=$(find \/mnt\/server -maxdepth 3 -type f \\( -name \"gopeed\" -o -name \"gopeed-web\" \\) | head -n 1 || true)\n  if [ -z \"$BIN_PATH\" ]; then\n    echo \"ERROR: Binary not found. Files in \/mnt\/server:\"\n    ls -la \/mnt\/server\n    exit 1\n  fi\n  mv \"$BIN_PATH\" \/mnt\/server\/gopeed\nfi\n\nrm -rf \/mnt\/server\/gopeed-web-*\n\nchmod +x \/mnt\/server\/gopeed\necho \"Installation complete: \/mnt\/server\/gopeed\"",
+            "script": "#!\/bin\/sh\nset -eu\n\napk add --no-cache curl unzip ca-certificates jq\n\nmkdir -p \/mnt\/server\/downloads\ncd \/mnt\/server\n\nTAG=\"${GOPEED_VER:-}\"\nif [ -z \"$TAG\" ]; then\n  echo \"Fetching latest Gopeed release tag...\"\n  TAG=$(curl -fsSL \"https:\/\/api.github.com\/repos\/GopeedLab\/gopeed\/releases\/latest\" | jq -r '.tag_name')\n  if [ -z \"$TAG\" ] || [ \"$TAG\" = \"null\" ]; then\n    echo \"ERROR: Could not determine latest release tag.\"\n    exit 1\n  fi\nfi\n\nARCH=$(uname -m)\ncase \"$ARCH\" in\n  x86_64) GOPEED_ARCH=\"amd64\" ;;\n  aarch64) GOPEED_ARCH=\"arm64\" ;;\n  *)\n    echo \"Unsupported architecture: $ARCH\"\n    exit 1\n    ;;\nesac\n\nZIP_NAME=\"gopeed-web-${TAG}-linux-${GOPEED_ARCH}.zip\"\nURL=\"https:\/\/github.com\/GopeedLab\/gopeed\/releases\/download\/${TAG}\/${ZIP_NAME}\"\n\necho \"Downloading ${URL}...\"\ncurl -fSL --progress-bar -o \/mnt\/server\/gopeed.zip \"$URL\"\n\necho \"Extracting archive...\"\nunzip -o \/mnt\/server\/gopeed.zip -d \/mnt\/server\nrm -f \/mnt\/server\/gopeed.zip\n\nif [ ! -f \/mnt\/server\/gopeed ]; then\n  echo \"Searching for extracted binary...\"\n  BIN_PATH=$(find \/mnt\/server -maxdepth 3 -type f \\( -name \"gopeed\" -o -name \"gopeed-web\" \\) | head -n 1 || true)\n  if [ -z \"$BIN_PATH\" ]; then\n    echo \"ERROR: Binary not found. Files in \/mnt\/server:\"\n    ls -la \/mnt\/server\n    exit 1\n  fi\n  mv \"$BIN_PATH\" \/mnt\/server\/gopeed\nfi\n\nrm -rf \/mnt\/server\/gopeed-web-*\n\nchmod +x \/mnt\/server\/gopeed\necho \"Installation complete: \/mnt\/server\/gopeed (${TAG})\"",
             "container": "alpine:latest",
             "entrypoint": "ash"
         }
@@ -31,18 +31,38 @@
     "variables": [
         {
             "name": "Web UI Username",
-            "description": "",
+            "description": "Web Authentication Username (default \"gopeed\").",
             "env_variable": "GOPEED_USER",
             "default_value": "gopeed",
             "user_viewable": true,
             "user_editable": true,
-            "rules": "nullable|string",
+            "rules": "required|string",
             "field_type": "text"
         },
         {
             "name": "Web UI Password",
-            "description": "",
+            "description": "Web Authentication Password.",
             "env_variable": "GOPEED_PASS",
+            "default_value": "gopeed",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string",
+            "field_type": "text"
+        },
+        {
+            "name": "API Token",
+            "description": "API token (requires web authentication with username and password).",
+            "env_variable": "API_TOKEN",
+            "default_value": "CHANGE_ME",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string",
+            "field_type": "text"
+        },
+        {
+            "name": "Gopeed Version",
+            "description": "",
+            "env_variable": "GOPEED_VER",
             "default_value": "",
             "user_viewable": true,
             "user_editable": true,
